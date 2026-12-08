@@ -29,6 +29,13 @@
       "when": 1794027637811,
       "tag": "0003_require_positive_receipt_for_assignment",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796750387922,
+      "tag": "0004_protect_staff_activation",
+      "breakpoints": true
     }
   ]
 }

@@ -3,13 +3,14 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { canManageStaffStatus } from "@/lib/staff-permissions";
 
 async function assertAdmin(supabase: SupabaseClient<Database>, userId: string) {
   const { data, error } = await supabase.rpc("has_role", {
     _user_id: userId,
     _role: "admin",
   });
-  if (error || !data) {
+  if (!canManageStaffStatus(data === true, Boolean(error))) {
     throw new Error("Only administrators can manage staff accounts.");
   }
 }
@@ -71,6 +72,26 @@ export const resetStaffPassword = createServerFn({ method: "POST" })
       password: data.password,
     });
     if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Only an administrator can enable or disable a staff account. */
+export const setStaffAccountActive = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    z.object({
+      userId: z.string().uuid(),
+      isActive: z.boolean(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("profiles")
+      .update({ is_active: data.isActive })
+      .eq("id", data.userId);
+    if (error) throw new Error("Could not update staff status.");
     return { ok: true };
   });
 

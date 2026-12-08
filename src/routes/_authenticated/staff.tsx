@@ -7,6 +7,7 @@ import {
   createStaffAccount,
   deleteStaffAccount,
   resetStaffPassword,
+  setStaffAccountActive,
 } from "@/lib/api/staff.functions";
 import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/components/ui/card";
@@ -98,8 +99,7 @@ function StaffPage() {
 
   const setActive = useMutation({
     mutationFn: async ({ userId, isActive }: { userId: string; isActive: boolean }) => {
-      const { error } = await supabase.from("profiles").update({ is_active: isActive }).eq("id", userId);
-      if (error) throw error;
+      await setStaffAccountActive({ data: { userId, isActive } });
     },
     onSuccess: () => {
       toast.success("Staff status updated");

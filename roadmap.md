@@ -1,0 +1,1 @@
+- Complete only the selected security findings after the clinic chooses whether new staff registrations require administrator approval or registration is disabled; then verify and update those findings.
